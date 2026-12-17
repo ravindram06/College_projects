@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ID Card Generator</title>
+<style>
+:root{--bg:#f4f6fb;--fg:#1d2433;--card:#fff;--accent:#2563eb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1420;--fg:#e8ecf5;--card:#1a2233;--accent:#60a5fa}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:20px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+h1{text-align:center;margin:0 0 20px}
+.wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;max-width:900px;margin:auto}
+.panel{background:var(--card);padding:20px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+label{display:block;font-size:.9rem;margin-top:10px}
+input,select{width:100%;padding:10px;margin-top:4px;border:1px solid #ccc;border-radius:8px;font:inherit;background:var(--bg);color:var(--fg)}
+button{margin-top:16px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer}
+.card{width:340px;max-width:100%;margin:auto;border-radius:16px;overflow:hidden;background:#fff;color:#111;box-shadow:0 4px 16px rgba(0,0,0,.2);border:1px solid #ddd}
+.card-head{background:var(--accent);color:#fff;text-align:center;padding:12px;font-weight:bold;letter-spacing:1px}
+.card-body{display:flex;gap:14px;padding:16px}
+.photo{width:100px;height:120px;border:2px solid #ccc;border-radius:8px;background:#eee;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.photo img{width:100%;height:100%;object-fit:cover}
+.details p{margin:4px 0;font-size:.9rem}
+.card-foot{text-align:center;font-size:.75rem;padding:8px;background:#f1f5f9}
+@media print{
+  body{background:#fff;padding:0}
+  .panel:first-child,h1,button{display:none}
+  .card{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<h1>ID Card Generator</h1>
+<div class="wrap">
+  <div class="panel">
+    <label>Name<input id="name" value="Rahul Kumar"></label>
+    <label>Father's name<input id="father" value="Suresh Kumar"></label>
+    <label>Class / Department<input id="dept" value="B.Tech CSE - 2nd Year"></label>
+    <label>Roll No / ID<input id="roll" value="CSE2026045"></label>
+    <label>Mobile<input id="mobile" value="9876543210"></label>
+    <label>Valid Till<input id="valid" value="2027-06-30"></label>
+    <label>Photo<input id="photo" type="file" accept="image/*"></label>
+    <label>Organisation name<select id="org"><option>My College</option><option>My Institute</option><option>My Company</option></select></label>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div>
+    <div class="card" id="card">
+      <div class="card-head" id="orgName">MY COLLEGE</div>
+      <div class="card-body">
+        <div class="photo" id="photoBox"><span>Photo</span></div>
+        <div class="details">
+          <p><b>Name:</b> <span id="pName"></span></p>
+          <p><b>Father:</b> <span id="pFather"></span></p>
+          <p><b>Dept:</b> <span id="pDept"></span></p>
+          <p><b>ID:</b> <span id="pRoll"></span></p>
+          <p><b>Mobile:</b> <span id="pMobile"></span></p>
+          <p><b>Valid till:</b> <span id="pValid"></span></p>
+        </div>
+      </div>
+      <div class="card-foot">This card is property of the organisation</div>
+    </div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function update(){
+  $('pName').textContent=$('name').value;
+  $('pFather').textContent=$('father').value;
+  $('pDept').textContent=$('dept').value;
+  $('pRoll').textContent=$('roll').value;
+  $('pMobile').textContent=$('mobile').value;
+  $('pValid').textContent=$('valid').value;
+  $('orgName').textContent=$('org').value.toUpperCase();
+}
+['name','father','dept','roll','mobile','valid','org'].forEach(id=>$(id).addEventListener('input',update));
+$('org').addEventListener('change',update);
+$('photo').addEventListener('change',e=>{
+  const f=e.target.files[0];
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ $('photoBox').innerHTML=''; const img=new Image(); img.src=r.result; $('photoBox').appendChild(img); };
+  r.readAsDataURL(f);
+});
+update();
+</script>
+</body>
+</html>

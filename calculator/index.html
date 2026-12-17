@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculator</title>
+<style>
+:root{--bg:#f4f6fb;--fg:#1d2433;--card:#fff;--key:#e5e7eb;--op:#4f46e5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1420;--fg:#e8ecf5;--card:#1a2233;--key:#2a3347;--op:#818cf8}}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);font-family:system-ui,sans-serif;padding:16px;box-sizing:border-box}
+.calc{width:300px;background:var(--card);padding:16px;border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+#display{background:var(--bg);color:var(--fg);text-align:right;font-size:2.2rem;padding:16px;border-radius:12px;min-height:76px;overflow:hidden;word-break:break-all;margin-bottom:12px}
+#expr{font-size:.9rem;opacity:.6;min-height:1.2em}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+button{border:none;border-radius:12px;padding:18px 0;font-size:1.3rem;background:var(--key);color:var(--fg);cursor:pointer}
+button.op{background:var(--op);color:#fff}
+button.wide{grid-column:span 2}
+button:active{transform:scale(.96)}
+</style>
+</head>
+<body>
+<div class="calc">
+  <div id="expr"></div>
+  <div id="display">0</div>
+  <div class="keys">
+    <button onclick="clr()">AC</button>
+    <button onclick="back()">⌫</button>
+    <button onclick="pct()">%</button>
+    <button class="op" onclick="add('/')">÷</button>
+    <button onclick="add('7')">7</button>
+    <button onclick="add('8')">8</button>
+    <button onclick="add('9')">9</button>
+    <button class="op" onclick="add('*')">×</button>
+    <button onclick="add('4')">4</button>
+    <button onclick="add('5')">5</button>
+    <button onclick="add('6')">6</button>
+    <button class="op" onclick="add('-')">−</button>
+    <button onclick="add('1')">1</button>
+    <button onclick="add('2')">2</button>
+    <button onclick="add('3')">3</button>
+    <button class="op" onclick="add('+')">+</button>
+    <button class="wide" onclick="add('0')">0</button>
+    <button onclick="add('.')">.</button>
+    <button class="op" onclick="calc()">=</button>
+  </div>
+</div>
+<script>
+let cur='0', exp='';
+const disp=document.getElementById('display'), ex=document.getElementById('expr');
+const isOp=c=>['+','-','*','/'].includes(c);
+
+function render(){ disp.textContent=cur; ex.textContent=exp; }
+
+function add(v){
+  if(v==='.' ){
+    const last=cur.split(/[+\-*/]/).pop();
+    if(last.includes('.')) return;
+  }
+  if(isOp(v)){
+    if(exp && cur && !isOp(cur.slice(-1))) { exp += cur + v; cur=v; }
+    else if(!exp){ exp=cur+v; cur=v; }
+    render(); return;
+  }
+  if(cur==='0' && v!=='.') cur=v;
+  else cur+=v;
+  render();
+}
+
+function evaluate(s){
+  // sirf numbers aur basic operators allow
+  if(!/^[0-9+\-*/.\s]+$/.test(s)) throw new Error('bad');
+  return Function('"use strict";return ('+s+')')();
+}
+
+function calc(){
+  try{
+    const full = exp + (cur && !isOp(cur) ? cur : '');
+    let r = evaluate(full);
+    if(!isFinite(r)) throw new Error('inf');
+    r = Math.round(r*1e10)/1e10;
+    ex.textContent = full + ' =';
+    cur = String(r); exp=''; disp.textContent=cur;
+  }catch(e){
+    cur='Error'; exp=''; render();
+    setTimeout(()=>{cur='0';render();},1000);
+  }
+}
+
+function clr(){ cur='0'; exp=''; render(); }
+function back(){ cur = cur.length>1 ? cur.slice(0,-1) : '0'; render(); }
+function pct(){ cur = String(parseFloat(cur)/100); render(); }
+
+document.addEventListener('keydown',e=>{
+  if(/^[0-9.]$/.test(e.key)) add(e.key);
+  else if(isOp(e.key)) add(e.key);
+  else if(e.key==='Enter'||e.key==='=') calc();
+  else if(e.key==='Backspace') back();
+  else if(e.key==='Escape') clr();
+});
+render();
+</script>
+</body>
+</html>

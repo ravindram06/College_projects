@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rock Paper Scissors</title>
+<style>
+:root{--bg:#f4f6fb;--fg:#1d2433;--card:#fff;--accent:#0d9488}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1420;--fg:#e8ecf5;--card:#1a2233;--accent:#2dd4bf}}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;padding:16px;box-sizing:border-box;text-align:center}
+h1{margin:0 0 6px}
+#score{font-size:1.2rem;margin:10px 0;font-weight:600}
+#arena{font-size:4rem;margin:16px 0;min-height:1.2em}
+#msg{font-size:1.2rem;min-height:1.5em;margin-bottom:20px}
+.choices{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.choices button{font-size:2.4rem;width:96px;height:96px;border:none;border-radius:50%;background:var(--card);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.choices button:active{transform:scale(.94)}
+#reset{margin-top:24px;padding:10px 22px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>✊ ✋ ✌️ Rock Paper Scissors</h1>
+<div id="score">You: 0 | Computer: 0</div>
+<div id="arena">❔ vs ❔</div>
+<div id="msg">Choose your move</div>
+<div class="choices">
+  <button onclick="play('rock')" title="Rock">✊</button>
+  <button onclick="play('paper')" title="Paper">✋</button>
+  <button onclick="play('scissors')" title="Scissors">✌️</button>
+</div>
+<button id="reset" onclick="resetAll()">Score Reset</button>
+<script>
+const icon={rock:'✊',paper:'✋',scissors:'✌️'};
+const beats={rock:'scissors',paper:'rock',scissors:'paper'};
+let you=0, comp=0;
+
+function play(p){
+  const names=Object.keys(icon);
+  const c=names[Math.floor(Math.random()*3)];
+  document.getElementById('arena').textContent = icon[p]+' vs '+icon[c];
+  let msg;
+  if(p===c){ msg='Draw! Try again'; }
+  else if(beats[p]===c){ you++; msg='You win! 🎉'; }
+  else { comp++; msg='Computer wins 😅'; }
+  document.getElementById('msg').textContent=msg;
+  document.getElementById('score').textContent=`You: ${you} | Computer: ${comp}`;
+}
+
+function resetAll(){
+  you=0; comp=0;
+  document.getElementById('score').textContent='You: 0 | Computer: 0';
+  document.getElementById('arena').textContent='❔ vs ❔';
+  document.getElementById('msg').textContent='Choose your move';
+}
+</script>
+</body>
+</html>
